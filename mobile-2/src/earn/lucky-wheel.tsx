@@ -7,8 +7,10 @@ import type { CurrencyEarnResponseDto } from '@palmsight/shared';
 
 import Text from '../components/AppText';
 import { Button } from '../components/ui';
+import { rewardedAvailable } from '../ads/ads-service';
 import { watch } from '../ads/rewarded';
 import { spinFreeWheel } from './earn-api';
+import { wheelAction } from './wheel-action';
 import { useI18n } from '../i18n';
 import { useAnimatedValue } from '../lib/useAnimatedValue';
 import { useReduceMotion } from '../lib/motion';
@@ -37,7 +39,8 @@ export function LuckyWheel({ earnState, onUpdated }: LuckyWheelProps) {
   const wheelData = earnState?.wheel;
   const freeSpinAvailable = wheelData?.freeSpinAvailable ?? true;
   const adSpinsRemaining = wheelData?.adSpinsRemaining ?? 3;
-  const hasSpinsLeft = freeSpinAvailable || adSpinsRemaining > 0;
+  const action = wheelAction({ freeSpinAvailable, adSpinsRemaining, adsAvailable: rewardedAvailable() });
+  const hasSpinsLeft = action !== 'none';
   const prizes: readonly number[] = wheelData?.prizes ?? ECONOMY_DEFAULTS.WHEEL_PRIZES;
   const sliceAngle = 360 / prizes.length;
 
@@ -88,7 +91,7 @@ export function LuckyWheel({ earnState, onUpdated }: LuckyWheelProps) {
       animateToSlice(res.prizeIndex, res.amount);
     } catch (err) {
       setSpinning(false);
-      setError(err instanceof Error ? err.message : t('earn.reward.noAd'));
+      setError(err instanceof Error ? err.message : t('scan.unexpected'));
       onUpdated?.();
     }
   }
@@ -180,9 +183,9 @@ export function LuckyWheel({ earnState, onUpdated }: LuckyWheelProps) {
             label={
               spinning
                 ? t('common.loading')
-                : freeSpinAvailable
+                : action === 'free'
                   ? t('earn.wheel.freeSpin')
-                  : adSpinsRemaining > 0
+                  : action === 'ad'
                     ? t('earn.wheel.adSpin', { left: adSpinsRemaining })
                     : t('earn.wheel.noSpins')
             }

@@ -107,7 +107,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={{ gap: spacing.sm }}>
-              <Text style={[type.displayLg, compact && { fontSize: 28, lineHeight: 32 }, { color: colors.ink, textAlign: 'center' }]}>
+              <Text style={[type.displayLg, compact && { fontSize: 28, lineHeight: 36 }, { color: colors.ink, textAlign: 'center' }]}>
                 {t('home.heroLine1')}{'\n'}
                 <Text style={{ fontFamily: font.displayItalic, color: colors.goldLight }}>{t('home.heroLine2')}</Text>
               </Text>

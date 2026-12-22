@@ -15,6 +15,7 @@ import ReadingSetupSheet from '../../components/ReadingSetupSheet';
 import { Banner, Button, Checkbox, LoadingOverlay, SectionLabel } from '../../components/ui';
 import { setCoreActionProgressVisible } from '../../ads/interstitial-policy';
 import { triggerAfterCoreAction } from '../../ads/interstitial-triggers';
+import { rewardedAvailable } from '../../ads/ads-service';
 import NotEnoughSheet from '../../earn/not-enough-sheet';
 import { hasBillingProducts } from '../../billing/billing-store';
 import { triggerPaywall } from '../../premium/paywall-triggers';
@@ -258,7 +259,9 @@ export default function ScanStudioScreen() {
                 onPress: () => router.push('/(tabs)/currency'),
               }}
             />
-            <Button label={t('earn.notEnough.watchAd', { amount: ECONOMY_DEFAULTS.BONUS_AD_AMOUNT })} variant="primary" noInterstitial onPress={() => setNotEnoughOpen(true)} />
+            {rewardedAvailable() ? (
+              <Button label={t('earn.notEnough.watchAd', { amount: ECONOMY_DEFAULTS.BONUS_AD_AMOUNT })} variant="primary" noInterstitial onPress={() => setNotEnoughOpen(true)} />
+            ) : null}
           </View>
         ) : null}
 

@@ -17,6 +17,7 @@ import { markNoInterstitialTap } from '../../ads/interstitial-policy';
 import { triggerPaywall } from '../../premium/paywall-triggers';
 import { useAuth } from '../../state/auth';
 import { t, useI18n } from '../../i18n';
+import { adsInBuild } from '../../ads/ads-config';
 import { colors, font, radius, shadow, spacing, text as type } from '../../theme';
 import { haptic } from '../../lib/haptics';
 
@@ -123,7 +124,8 @@ export default function CurrencyScreen() {
                 {t('gems.vipActive')}
               </Text>
               <Text style={[type.caption, { color: colors.mute }]}>
-                {t('gems.vipDaily', { amount: ECONOMY_DEFAULTS.VIP_DAILY })} {t('paywall.benefit.noBannerInterstitial')}.
+                {t('gems.vipDaily', { amount: ECONOMY_DEFAULTS.VIP_DAILY })}
+                {adsInBuild() ? ` ${t('paywall.benefit.noBannerInterstitial')}.` : null}
               </Text>
             </View>
           </View>
@@ -142,7 +144,7 @@ export default function CurrencyScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[type.headingSm, { color: colors.ink }]}>{t('gems.vipTitle')}</Text>
               <Text style={[type.caption, { color: colors.mute }]}>
-                {t('gems.vipBody', { amount: ECONOMY_DEFAULTS.VIP_DAILY })}
+                {t(adsInBuild() ? 'gems.vipBody' : 'gems.vipBodyNoAds', { amount: ECONOMY_DEFAULTS.VIP_DAILY })}
               </Text>
             </View>
           </View>

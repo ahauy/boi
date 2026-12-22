@@ -61,7 +61,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
   const content = (
     <>
       {icon}
-      <Text numberOfLines={1} style={[type.button, { color: contentColor, textAlign: 'center', flexShrink: 1 }]}>{label}</Text>
+      <Text numberOfLines={2} style={[type.button, { color: contentColor, textAlign: 'center', flexShrink: 1 }]}>{label}</Text>
     </>
   );
 
@@ -69,6 +69,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
     {
       minHeight: height,
       paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.xs,
       borderRadius: radius.full,
       alignItems: 'center',
       justifyContent: 'center',

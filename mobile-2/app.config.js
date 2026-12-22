@@ -28,7 +28,9 @@ module.exports = ({ config } = {}) => {
   const applovinSdkKey = process.env.APPLOVIN_SDK_KEY || '';
 
   // .env.local is git-ignored, so EAS workers only see variables set in EAS itself.
-  if (process.env.EAS_BUILD === 'true' && isProduction && !applovinSdkKey) {
+  // A build with EXPO_PUBLIC_ADS_ENABLED=false never starts the SDK, so it needs no key.
+  const adsEnabled = process.env.EXPO_PUBLIC_ADS_ENABLED !== 'false';
+  if (process.env.EAS_BUILD === 'true' && isProduction && adsEnabled && !applovinSdkKey) {
     throw new Error('APPLOVIN_SDK_KEY is not set in EAS for this production build');
   }
 

@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { colors, font, radius, spacing } from '../theme';
 import { useI18n } from '../i18n';
-import { ADS_CONFIG } from '../ads/ads-config';
+import { ADS_CONFIG, adsInBuild } from '../ads/ads-config';
 import { runExternalActivity } from '../lib/external-activity';
 import {
   billingStore,
@@ -300,16 +300,18 @@ export function PaywallModal({
                 {t('paywall.benefit.vipFeature')}
               </Text>
             </View>
-            <View style={styles.benefitRow}>
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={20}
-                color={colors.gold}
-              />
-              <Text style={styles.benefitText}>
-                {t('paywall.benefit.noBannerInterstitial')}
-              </Text>
-            </View>
+            {adsInBuild() ? (
+              <View style={styles.benefitRow}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color={colors.gold}
+                />
+                <Text style={styles.benefitText}>
+                  {t('paywall.benefit.noBannerInterstitial')}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           {statusBanner ? (
