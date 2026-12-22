@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
 
 describe('AuthRateLimitGuard', () => {
@@ -25,7 +26,8 @@ describe('AuthRateLimitGuard', () => {
   };
 
   beforeEach(() => {
-    guard = new AuthRateLimitGuard();
+    // Không đặt CLIENT_IP_HEADER: guard dùng địa chỉ socket
+    guard = new AuthRateLimitGuard({ get: () => undefined } as unknown as ConfigService);
   });
 
   it('should allow requests within rate limits', () => {

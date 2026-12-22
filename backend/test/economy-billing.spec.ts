@@ -41,14 +41,14 @@ describe('Phase 7 Backend: Billing, Subscriptions, RTDN & VIP School Gating (Pla
 
   const createDeviceUser = async (
     deviceId = `dev-bill-${crypto.randomUUID()}`,
-    ip = `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`,
+    ip = `11.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`,
   ): Promise<{ accessToken: string; userId: Types.ObjectId; deviceId: string }> => {
     const res = await fetch(`${testApp.baseUrl}/api/v1/auth/device`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-client': 'native',
-        'x-forwarded-for': ip,
+        'cf-connecting-ip': ip,
       },
       body: JSON.stringify({ deviceId }),
     });
@@ -324,9 +324,9 @@ describe('Phase 7 Backend: Billing, Subscriptions, RTDN & VIP School Gating (Pla
       expect(restoreBody.restored).toBe(true);
       // Must NOT fire firstPurchase again since this token already counted firstPurchase!
       expect(restoreBody.firstPurchase).toBe(false);
-      // New account gets its daily VIP gift
-      expect(restoreBody.grantedNow).toBe(true);
-      expect(restoreBody.balance).toBe(55);
+      // Gói này đã cấp quà hôm nay cho tài khoản cũ nên tài khoản mới không nhận thêm
+      expect(restoreBody.grantedNow).toBe(false);
+      expect(restoreBody.balance).toBe(5);
 
       // Old guest account no longer has VIP active
       const oldMeRes = await fetch(`${testApp.baseUrl}/api/v1/me`, {

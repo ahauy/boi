@@ -9,6 +9,7 @@ import {
   READING_SCHOOLS,
   READING_SCHOOL_LIST,
   LIFE_ASPECTS,
+  LIFE_ASPECT_KEYS,
   CREDIT_AMOUNTS,
   enterReferralSchema,
   palmResultSchema,
@@ -92,6 +93,18 @@ describe('@palmsight/shared', () => {
     });
 
     describe('palmResultSchema', () => {
+      const validPalm = {
+        isPalm: true,
+        school: ReadingSchool.EASTERN,
+        hand: HandOrientation.LEFT,
+        imageQuality: ImageQuality.GOOD,
+        topics: ['love'],
+        sections: [],
+        summary: 'Tóm tắt',
+        advice: 'Lời khuyên',
+        disclaimer: 'Miễn trừ',
+      };
+
       it('should validate successful PalmResult', async () => {
         const result = {
           isPalm: true,
@@ -122,6 +135,31 @@ describe('@palmsight/shared', () => {
           disclaimer: 'Kết quả mang tính giải trí, không thay thế tư vấn chuyên môn.',
         };
         await expect(palmResultSchema.validate(result)).resolves.toBeTruthy();
+      });
+
+      it('should keep every aspect when stripUnknown is on', async () => {
+        const aspects = Object.fromEntries(LIFE_ASPECT_KEYS.map((key) => [key, `AI: ${key}`]));
+        const validated = await palmResultSchema.validate(
+          { ...validPalm, aspects: { ...aspects, unknownKey: 'x' } },
+          { stripUnknown: true },
+        );
+        expect(validated.aspects).toEqual(aspects);
+      });
+
+      it('should still require aspects for a palm and not invent them for a rejection', async () => {
+        await expect(palmResultSchema.validate(validPalm, { stripUnknown: true })).rejects.toThrow(
+          'Khía cạnh cuộc sống là bắt buộc',
+        );
+        const nulled = await palmResultSchema.validate({ isPalm: false, aspects: null }, { stripUnknown: true });
+        expect(nulled.aspects).toBeNull();
+        const missing = await palmResultSchema.validate({ isPalm: false }, { stripUnknown: true });
+        expect(missing.aspects).toBeUndefined();
+      });
+
+      it.each([[123], ['x'.repeat(801)]])('should reject an invalid aspect value %#', async (value) => {
+        await expect(
+          palmResultSchema.validate({ ...validPalm, aspects: { love: value } }, { stripUnknown: true }),
+        ).rejects.toThrow('Nội dung khía cạnh cuộc sống phải là chuỗi tối đa 800 ký tự');
       });
 
       it('should validate rejected palm result when isPalm is false', async () => {

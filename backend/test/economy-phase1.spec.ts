@@ -26,14 +26,14 @@ describe('Phase 1: Server Economy (Playbook §1.1, §2.2, §7.1, §10, §12)', (
 
   const createDeviceSession = (
     deviceId: string,
-    ip = '10.0.0.1',
+    ip = '11.0.0.1',
   ) =>
     fetch(`${testApp.baseUrl}/api/v1/auth/device`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-client': 'native',
-        'x-forwarded-for': ip,
+        'cf-connecting-ip': ip,
       },
       body: JSON.stringify({ deviceId }),
     });

@@ -47,3 +47,16 @@ export function resolveClientIp(
   if (family === 0) return null;
   return INTERNAL_RANGES.check(ip, family === 4 ? 'ipv4' : 'ipv6') ? null : ip;
 }
+
+/**
+ * Khoá cho trần và rate limit: luôn trả về một giá trị. Không xác định được IP client thì gộp theo
+ * địa chỉ socket, không bao giờ đọc thêm header nào client tự đặt được.
+ */
+export function resolveClientIpOrSocket(
+  req: Request,
+  configService: ConfigService,
+): string {
+  return (
+    resolveClientIp(req, configService) ?? req.socket?.remoteAddress ?? '127.0.0.1'
+  );
+}

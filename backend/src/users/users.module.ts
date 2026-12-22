@@ -5,6 +5,10 @@ import { CreditsModule } from "../credits/credits.module";
 import { User, UserSchema } from "../schemas/user.schema";
 import { Referral, ReferralSchema } from "../schemas/referral.schema";
 import { Device, DeviceSchema } from "../schemas/device.schema";
+import {
+  PlaySubscription,
+  PlaySubscriptionSchema,
+} from "../schemas/play-subscription.schema";
 import { ReferralsModule } from "../referrals/referrals.module";
 import { ReadingsModule } from "../readings/readings.module";
 import { UsersController } from "./users.controller";
@@ -24,6 +28,7 @@ import { UserRateLimitGuard } from "../auth/guards/user-rate-limit.guard";
       { name: User.name, schema: UserSchema },
       { name: Referral.name, schema: ReferralSchema },
       { name: Device.name, schema: DeviceSchema },
+      { name: PlaySubscription.name, schema: PlaySubscriptionSchema },
     ]),
   ],
   controllers: [UsersController],

@@ -5,7 +5,9 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
+import { resolveClientIpOrSocket } from '../../common/client-ip.util';
 
 interface RateLimitRecord {
   timestamps: number[];
@@ -18,6 +20,8 @@ const IP_LIMIT = 10;
 @Injectable()
 export class AuthRateLimitGuard implements CanActivate {
   private readonly ipRequests = new Map<string, RateLimitRecord>();
+
+  constructor(private readonly configService: ConfigService) {}
 
   get ipRecordCount(): number {
     return this.ipRequests.size;
@@ -37,8 +41,7 @@ export class AuthRateLimitGuard implements CanActivate {
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
 
-    const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1';
-    const clientIp = ip.split(',')[0].trim();
+    const clientIp = resolveClientIpOrSocket(req, this.configService);
     const now = Date.now();
 
     // Dọn bản ghi cũ để map không phình mãi

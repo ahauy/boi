@@ -191,13 +191,13 @@ export async function createGuest(
     options.deviceId ?? `android-${crypto.randomBytes(8).toString("hex")}`;
   const ip =
     options.ip ??
-    `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
+    `11.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
   const res = await fetch(`${instance.baseUrl}/api/v1/auth/device`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-client": "native",
-      "x-forwarded-for": ip,
+      "cf-connecting-ip": ip,
     },
     body: JSON.stringify({ deviceId }),
   });

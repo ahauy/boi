@@ -47,6 +47,10 @@ export class PlaySubscription {
   @Prop({ type: Boolean, default: false })
   firstPurchaseCounted: boolean;
 
+  /** Ngày thưởng gần nhất gói này đã cấp quà VIP, giữ nguyên khi gói chuyển sang tài khoản khác. */
+  @Prop({ type: String, default: null })
+  vipDailyDay?: string | null;
+
   @Prop({ type: Object, default: null })
   rawResponse?: Record<string, unknown> | null;
 

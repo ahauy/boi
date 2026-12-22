@@ -59,8 +59,10 @@ services:
         value: 5
       - key: REFERRAL_NETWORK_DAILY_CAP
         value: 5
+      # Cloudflare của Render nối thêm vào x-forwarded-for do client gửi nên mục đầu giả được.
+      # cf-connecting-ip do Cloudflare đặt (chỉ đúng với request công khai, không qua mạng riêng Render).
       - key: CLIENT_IP_HEADER
-        value: x-forwarded-for
+        value: cf-connecting-ip
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
@@ -85,7 +87,9 @@ services:
         value: yearlyid
       - key: ENFORCE_VIP_SCHOOLS
         value: true
+      # Bản phát hành đầu không có quảng cáo. Bật lại: đổi thành true, đồng thời đặt
+      # EXPO_PUBLIC_ADS_ENABLED=true trong mobile-2/eas.json rồi build app mới.
       - key: REWARDED_ADS_ENABLED
-        value: true
+        value: false
       - key: MIN_AD_WATCH_SECONDS
         value: 15

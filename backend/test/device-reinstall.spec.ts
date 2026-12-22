@@ -27,7 +27,7 @@ describe('Android stable device id: reinstall keeps device limits', () => {
   const jwtService = new JwtService({ secret: JWT_SECRET });
 
   const randomIp = () =>
-    `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
+    `11.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
 
   const androidId = () => `android-${crypto.randomBytes(8).toString('hex')}`;
 
@@ -40,7 +40,7 @@ describe('Android stable device id: reinstall keeps device limits', () => {
       headers: {
         'Content-Type': 'application/json',
         'x-client': 'native',
-        'x-forwarded-for': randomIp(),
+        'cf-connecting-ip': randomIp(),
       },
       body: JSON.stringify({ deviceId }),
     });
@@ -339,6 +339,26 @@ describe('Android stable device id: reinstall keeps device limits', () => {
       const spin = await post('/currency/spin', reinstalled.token);
       expect(spin.status).toBe(409);
       expect(await errorCodeOf(spin)).toBe('free_spin_used');
+    });
+
+    it('a different x-device-id does not open another turn on the same device', async () => {
+      const deviceId = androidId();
+      const guest = await install(deviceId);
+      expect((await post('/currency/checkin', guest.token, deviceId)).status).toBe(200);
+      expect((await post('/currency/spin', guest.token, deviceId)).status).toBe(200);
+
+      // Xoá tài khoản rồi mở lại: tài khoản mới, cùng thiết bị, chỉ còn dấu trên `devices` chặn được.
+      await testApp.connection
+        .collection('users')
+        .updateOne({ _id: guest.id }, { $set: { deletedAt: new Date() } });
+      const fresh = await install(deviceId);
+      expect(fresh.id.toString()).not.toBe(guest.id.toString());
+
+      for (const path of ['/currency/checkin', '/currency/spin']) {
+        const res = await post(path, fresh.token, androidId());
+        expect(res.status).toBe(409);
+        expect(await errorCodeOf(res)).toBe('device_used');
+      }
     });
 
     it('answers 409 device_used to another account on the same android id', async () => {

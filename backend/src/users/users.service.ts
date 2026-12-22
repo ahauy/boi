@@ -11,6 +11,8 @@ import {
 import { User, UserDocument } from '../schemas/user.schema';
 import { Device, DeviceDocument } from '../schemas/device.schema';
 import { isVipDailyBlockedByDevice, markVipDailyOnDevice } from '../common/vip-daily-device';
+import { claimVipDailyOnSubscription } from '../common/vip-daily-subscription';
+import { PlaySubscription, PlaySubscriptionDocument } from '../schemas/play-subscription.schema';
 import { Referral, ReferralDocument } from '../schemas/referral.schema';
 import { CreditLedgerService } from '../credits/credit-ledger.service';
 import { getRewardDay } from '../currency/reward-day.util';
@@ -26,6 +28,8 @@ export class UsersService {
     private readonly userModel: Model<UserDocument>,
     @InjectModel(Device.name)
     private readonly deviceModel: Model<DeviceDocument>,
+    @InjectModel(PlaySubscription.name)
+    private readonly playSubscriptionModel: Model<PlaySubscriptionDocument>,
     @InjectConnection()
     private readonly connection: Connection,
     private readonly configService: ConfigService,
@@ -125,6 +129,8 @@ export class UsersService {
             {
               _id: user._id,
               deletedAt: null,
+              // `user` nạp trước transaction: gói có thể vừa chuyển sang tài khoản khác
+              vipExpiresAt: { $gt: now },
               vipDailyDay: { $ne: currentRewardDay },
             },
             { $set: { vipDailyDay: currentRewardDay } },
@@ -143,7 +149,17 @@ export class UsersService {
             session,
           ));
 
-        if (claimed && !deviceBlocked) {
+        const granting =
+          claimed &&
+          !deviceBlocked &&
+          (await claimVipDailyOnSubscription(
+            this.playSubscriptionModel,
+            user._id,
+            currentRewardDay,
+            session,
+          ));
+
+        if (granting) {
           const tx = await this.creditLedgerService.credit(
             {
               userId: user._id,

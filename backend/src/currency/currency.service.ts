@@ -228,10 +228,9 @@ export class CurrencyService {
     user: { deviceIdHash?: string | null },
     rawDeviceHeader?: string | null,
   ): string | null {
-    if (rawDeviceHeader && rawDeviceHeader.trim().length > 0) {
-      return this.hashDeviceId(rawDeviceHeader);
-    }
-    return user.deviceIdHash ?? null;
+    // Header do client tự đặt: chỉ dùng cho tài khoản chưa gắn thiết bị, nếu không đổi header là né trần
+    if (user.deviceIdHash) return user.deviceIdHash;
+    return rawDeviceHeader?.trim() ? this.hashDeviceId(rawDeviceHeader) : null;
   }
 
   /**

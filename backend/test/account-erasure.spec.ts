@@ -713,7 +713,7 @@ describe('B2: xoá dữ liệu khi xoá tài khoản', () => {
       }
     });
 
-    it('tài khoản không có deviceIdHash giữ hành vi cũ: chỉ giới hạn theo tài khoản, vẫn nhận +50', async () => {
+    it('tài khoản không có deviceIdHash vẫn khôi phục được VIP nhưng cùng gói trong ngày không cấp lần hai', async () => {
       const a = await createGuest(testApp);
       const purchaseToken = `restore_nodevice_${crypto.randomUUID()}`;
       expect(((await (await verify(a.accessToken, purchaseToken)).json()) as any).grantedNow).toBe(true);
@@ -722,8 +722,8 @@ describe('B2: xoá dữ liệu khi xoá tài khoản', () => {
       const b = await createGuest(testApp, { deviceId: a.deviceId });
       await col('users').updateOne({ _id: new Types.ObjectId(b.id) }, { $set: { deviceIdHash: null } });
       const restore = (await (await verify(b.accessToken, purchaseToken)).json()) as any;
-      expect(restore.grantedNow).toBe(true);
-      expect(restore.balance).toBe(restore.vipDailyGranted);
+      expect(restore.vip.active).toBe(true);
+      expect(restore.grantedNow).toBe(false);
     });
 
     it('RTDN đến sau khi xoá: không ghi lại payload và không bật lại VIP trên tài khoản đã xoá; vẫn cập nhật hạn để đối soát', async () => {

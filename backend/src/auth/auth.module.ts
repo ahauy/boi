@@ -20,6 +20,16 @@ import { AuthController } from './auth.controller';
 import { AuthRateLimitGuard } from './guards/auth-rate-limit.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
+/** Secret mặc định nằm trong repo công khai nên production phải từ chối khởi động khi thiếu. */
+function resolveJwtAccessSecret(config: ConfigService): string {
+  const secret = config.get<string>('JWT_ACCESS_SECRET');
+  if (secret?.trim()) return secret;
+  if (config.get<string>('NODE_ENV') === 'production') {
+    throw new Error('JWT_ACCESS_SECRET must be set in production');
+  }
+  return 'default-jwt-secret-palm-sight-dev';
+}
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -33,7 +43,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_ACCESS_SECRET', 'default-jwt-secret-palm-sight-dev'),
+        secret: resolveJwtAccessSecret(config),
         signOptions: {
           expiresIn: Number(config.get('JWT_ACCESS_TTL_SECONDS', 900)),
         },
