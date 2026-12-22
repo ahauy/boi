@@ -91,8 +91,8 @@ export const font = {
 export const MAX_FONT_SCALE = 1.3;
 
 export const text: Record<string, TextStyle> = {
-  displayXl: { fontFamily: font.displayStrong, fontSize: 40, lineHeight: 44, letterSpacing: -0.5 },
-  displayLg: { fontFamily: font.displayStrong, fontSize: 33, lineHeight: 38, letterSpacing: -0.3 },
+  displayXl: { fontFamily: font.displayStrong, fontSize: 40, lineHeight: 50, letterSpacing: -0.5 },
+  displayLg: { fontFamily: font.displayStrong, fontSize: 33, lineHeight: 42, letterSpacing: -0.3 },
   headingLg: { fontFamily: font.display, fontSize: 28, lineHeight: 34 },
   headingMd: { fontFamily: font.display, fontSize: 23, lineHeight: 29 },
   displaySm: { fontFamily: font.display, fontSize: 24, lineHeight: 29 },

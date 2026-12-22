@@ -16,7 +16,7 @@ describe('POST /auth/refresh', () => {
 
   const refresh = (rt?: string, ip?: string) => {
     const headers: Record<string, string> = {
-      'X-Forwarded-For': ip ?? `10.0.0.${++ipCounter}`,
+      'cf-connecting-ip': ip ?? `11.0.0.${++ipCounter}`,
     };
     if (rt !== undefined) headers['x-refresh-token'] = rt;
     return fetch(`${testApp.baseUrl}/api/v1/auth/refresh`, { method: 'POST', headers });
@@ -115,7 +115,7 @@ describe('POST /auth/refresh', () => {
   });
 
   it('rate limits to 10 requests per minute per IP with 429 RATE_LIMITED', async () => {
-    const ip = '10.200.0.1';
+    const ip = '11.200.0.1';
     for (let i = 0; i < 10; i++) {
       expect((await refresh('not-a-real-token', ip)).status).toBe(401);
     }
@@ -125,7 +125,7 @@ describe('POST /auth/refresh', () => {
     expect(limited.headers.get('retry-after')).toBe('60');
 
     // IP khác không bị ảnh hưởng
-    expect((await refresh('not-a-real-token', '10.200.0.2')).status).toBe(401);
+    expect((await refresh('not-a-real-token', '11.200.0.2')).status).toBe(401);
   });
 
   it('refuses to refresh for a deleted user and removes that session', async () => {

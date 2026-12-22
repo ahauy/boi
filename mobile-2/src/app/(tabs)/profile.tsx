@@ -24,6 +24,7 @@ import {
   hasBillingProducts,
 } from '../../billing';
 import { SUPPORTED_LANGUAGES, SupportedLanguage, t, useI18n } from '../../i18n';
+import { adsInBuild } from '../../ads/ads-config';
 import { REFERRAL_AMOUNTS, displayNameOf } from '../../lib/format';
 import Avatar from '../../components/Avatar';
 import { useAuth } from '../../state/auth';
@@ -266,8 +267,8 @@ export default function ProfileScreen() {
               </Text>
               <Text style={[type.caption, { color: colors.mute }]}>
                 {isVip
-                  ? t('profile.vipActiveBody')
-                  : t('profile.vipOfferBody')}
+                  ? t(adsInBuild() ? 'profile.vipActiveBody' : 'profile.vipActiveBodyNoAds')
+                  : t(adsInBuild() ? 'profile.vipOfferBody' : 'profile.vipOfferBodyNoAds')}
               </Text>
             </View>
           </View>

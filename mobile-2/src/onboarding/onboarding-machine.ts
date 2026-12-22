@@ -353,7 +353,8 @@ export function shouldShowFillSpaceAdInFunnel(step: number): boolean {
  * Single-choice screens use 2-column radio cards, switching to 1 column at large text sizes (§4.2).
  */
 export function getRadioGridColumns(fontScale: number): 1 | 2 {
-  return fontScale >= LARGE_FONT_SCALE_THRESHOLD ? 1 : 2;
+  // Android trả 1.3f thành 1.2999999523, nên so sánh có sai số.
+  return fontScale >= LARGE_FONT_SCALE_THRESHOLD - 0.001 ? 1 : 2;
 }
 
 /**

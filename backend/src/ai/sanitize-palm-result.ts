@@ -79,6 +79,8 @@ export function sanitizePalmResult(
 
   if (result.isPalm === false) {
     result.rejectReason ||= fallback.rejectReason;
+    // AI có thể trả aspects toàn null cho ảnh bị từ chối, schema không nhận.
+    delete result.aspects;
     return result as PalmResult;
   }
 

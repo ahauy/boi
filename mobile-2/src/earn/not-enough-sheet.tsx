@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 
 import Text from '../components/AppText';
 import { Button } from '../components/ui';
 import { AdRewardKind, ECONOMY_DEFAULTS } from '@palmsight/shared';
+import { rewardedAvailable } from '../ads/ads-service';
 import { watch } from '../ads/rewarded';
 import { registerOpenSheet, triggerPaywall } from '../premium/paywall-triggers';
 import { useAuth } from '../state/auth';
@@ -80,6 +82,14 @@ export function NotEnoughSheet({
     }
   }
 
+  // Without ads the wallet (check-in, free spin) is the other way to get GEM, VIP included.
+  function handleOpenWallet() {
+    if (isGuardActive()) return;
+    haptic.select();
+    onClose();
+    router.push('/(tabs)/currency');
+  }
+
   function handleGetVip() {
     if (isGuardActive()) return;
     haptic.select();
@@ -122,16 +132,29 @@ export function NotEnoughSheet({
             ) : null}
 
             <View style={styles.actions}>
-              <Button
-                label={t('earn.notEnough.watchAd', { amount: bonusAmount })}
-                onPress={() => void handleWatchAd()}
-                disabled={adLoading}
-                loading={adLoading}
-                noInterstitial
-                icon={
-                  <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.onGold} />
-                }
-              />
+              {rewardedAvailable() ? (
+                <Button
+                  label={t('earn.notEnough.watchAd', { amount: bonusAmount })}
+                  onPress={() => void handleWatchAd()}
+                  disabled={adLoading}
+                  loading={adLoading}
+                  noInterstitial
+                  icon={
+                    <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.onGold} />
+                  }
+                />
+              ) : null}
+
+              {!rewardedAvailable() ? (
+                <Button
+                  label={t('scan.openWallet')}
+                  onPress={handleOpenWallet}
+                  noInterstitial
+                  icon={
+                    <MaterialCommunityIcons name="wallet-outline" size={18} color={colors.onGold} />
+                  }
+                />
+              ) : null}
 
               {showGetVip ? (
                 <Button

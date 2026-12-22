@@ -209,6 +209,83 @@ describe("US-AI-001: AI Vision Provider & Fallback Pipeline", () => {
     ).rejects.toThrow("Groq unavailable");
   });
 
+  it("giữ kết quả từ chối ảnh khi AI trả aspects toàn null", async () => {
+    const rejected = JSON.stringify({
+      isPalm: false,
+      rejectReason: "Không thấy lòng bàn tay",
+      aspects: { personality: null, love: null, career: null, finance: null, health: null, family: null },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        String(url).includes("groq")
+          ? { ok: true, json: async () => ({ choices: [{ message: { content: rejected } }] }) }
+          : { ok: false, status: 401, text: async () => "API key not valid" }
+      )
+    );
+
+    const response = await aiService.readPalm("data:image/jpeg;base64,xxxx", {
+      school: ReadingSchool.WESTERN,
+      topics: ["heartLine", "love"],
+      hand: HandOrientation.LEFT,
+    });
+
+    expect(response.result.isPalm).toBe(false);
+    expect(response.result.rejectReason).toBe("Không thấy lòng bàn tay");
+  });
+
+  describe("giữ nguyên nội dung aspects do AI viết", () => {
+    const aiAspects = {
+      personality: "AI viết: tính cách",
+      love: "AI viết: tình cảm",
+      career: "AI viết: sự nghiệp",
+      finance: "AI viết: tài chính",
+      health: "AI viết: sức khoẻ",
+      family: "AI viết: gia đạo",
+    };
+    const options = {
+      school: ReadingSchool.EASTERN,
+      topics: ["nguHanh", ...Object.keys(aiAspects)],
+      hand: HandOrientation.LEFT,
+    };
+    const aiJson = JSON.stringify({ ...mockValidPalmResult, aspects: aiAspects });
+    const geminiOk = {
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: aiJson }] } }],
+      }),
+    };
+    const groqOk = {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: aiJson } }] }),
+    };
+
+    it("qua Gemini (provider chính)", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(geminiOk));
+
+      const response = await aiService.readPalm("data:image/jpeg;base64,xxxx", options);
+
+      expect(response.provider).toBe("gemini");
+      expect(response.result.aspects).toEqual(aiAspects);
+    });
+
+    it("qua Groq (provider dự phòng)", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          String(url).includes("groq")
+            ? groqOk
+            : { ok: false, status: 400, text: async () => "bad request" }
+        )
+      );
+
+      const response = await aiService.readPalm("data:image/jpeg;base64,xxxx", options);
+
+      expect(response.provider).toBe("groq");
+      expect(response.result.aspects).toEqual(aiAspects);
+    });
+  });
+
   it("GeminiAiProvider formats timeout error descriptively", async () => {
     vi.stubGlobal(
       "fetch",

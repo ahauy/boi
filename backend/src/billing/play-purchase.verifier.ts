@@ -39,6 +39,8 @@ export interface VerifiedPlayPurchase {
   priceAmountMicros: number;
   priceCurrencyCode: string;
   acknowledged: boolean;
+  /** Token cũ mà Google báo là giao dịch này thay thế (đổi gói, đăng ký lại). */
+  linkedPurchaseToken?: string | null;
   obfuscatedAccountId?: string | null;
   rawResponse?: Record<string, unknown> | null;
 }
@@ -408,6 +410,7 @@ export class PlayPurchaseVerifier {
         input.priceCurrencyCode ??
         'USD',
       acknowledged,
+      linkedPurchaseToken: data.linkedPurchaseToken ?? null,
       obfuscatedAccountId:
         data.externalAccountIdentifiers?.obfuscatedExternalAccountId ??
         input.obfuscatedAccountId ??

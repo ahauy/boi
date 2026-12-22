@@ -5,6 +5,7 @@ import {
   USERNAME_REGEX,
   normalizeReadingTopics,
   DEFAULT_READING_LANGUAGE,
+  LIFE_ASPECT_KEYS,
   READING_LANGUAGES,
   type ReadingLanguage,
 } from "../constants";
@@ -148,6 +149,9 @@ export const readingSectionResultSchema = yup.object({
     .required("Ý nghĩa không được để trống"),
 });
 
+// Phải khai báo đủ từng key: provider validate với stripUnknown, key không khai báo sẽ bị xoá.
+const aspectValueSchema = yup.string().strict();
+
 export const palmResultSchema = yup.object({
   isPalm: yup.boolean().required("isPalm là bắt buộc"),
   rejectReason: yup
@@ -198,23 +202,27 @@ export const palmResultSchema = yup.object({
       then: (schema) => schema.required("Mục bói riêng là bắt buộc"),
       otherwise: (schema) => schema.nullable().optional(),
     }),
-  aspects: yup.object().when("isPalm", {
-    is: true,
-    then: (schema) =>
-      schema
-        .required("Khía cạnh cuộc sống là bắt buộc")
-        .test(
-          "aspects-values",
-          "Nội dung khía cạnh cuộc sống phải là chuỗi tối đa 800 ký tự",
-          (val) => {
-            if (!val) return true;
-            return Object.values(val).every(
-              (v) => typeof v === "string" && v.length <= 800
-            );
-          }
-        ),
-    otherwise: (schema) => schema.nullable().optional(),
-  }),
+  aspects: yup
+    .object(Object.fromEntries(LIFE_ASPECT_KEYS.map((key) => [key, aspectValueSchema])))
+    // Không tự sinh object rỗng khi thiếu, để required() và kết quả từ chối giữ nguyên.
+    .default(undefined)
+    .when("isPalm", {
+      is: true,
+      then: (schema) =>
+        schema
+          .required("Khía cạnh cuộc sống là bắt buộc")
+          .test(
+            "aspects-values",
+            "Nội dung khía cạnh cuộc sống phải là chuỗi tối đa 800 ký tự",
+            (val) => {
+              if (!val) return true;
+              return Object.values(val).every(
+                (v) => typeof v === "string" && v.length <= 800
+              );
+            }
+          ),
+      otherwise: (schema) => schema.nullable().optional(),
+    }),
   summary: yup
     .string()
     .max(300, "Tóm tắt tối đa 300 ký tự")

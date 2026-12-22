@@ -7,7 +7,8 @@ import { markNoInterstitialTap } from '../ads/interstitial-policy';
  *
  * Wraps every button's `onPress` so:
  * - 350ms debounce between taps
- * - Re-entrancy mutex locks during in-flight tap execution
+ * - Re-entrancy mutex locks during in-flight tap execution; it is released when the action settles,
+ *   when the tap is dropped, or `ACTION_LOCK_TIMEOUT_MS` after an async action that never settles
  * - Buttons with `eligibleForAd: false` (or `noInterstitial: true`) bypass ads and record suppression
  * - For `adsUser` (after 3 paywall declines), non-exempt button taps show an interstitial first
  *   (with 30s gap), drop duplicate taps while the ad is coming, and drop the action if the screen
@@ -15,9 +16,21 @@ import { markNoInterstitialTap } from '../ads/interstitial-policy';
  */
 
 export const TAP_DEBOUNCE_MS = 350;
+/** Longest an unsettled async action may keep every button locked. */
+export const ACTION_LOCK_TIMEOUT_MS = 10_000;
 
 let lastTapTimestamp = 0;
 let isMutexLocked = false;
+/** Identifies the tap holding the mutex, so a late settle cannot release a newer tap's lock. */
+let lockOwner = 0;
+let lockTimeout: ReturnType<typeof setTimeout> | null = null;
+
+function clearLockTimeout(): void {
+  if (lockTimeout) {
+    clearTimeout(lockTimeout);
+    lockTimeout = null;
+  }
+}
 
 export interface RunGatedTapOptions {
   eligibleForAd?: boolean;
@@ -29,6 +42,8 @@ export interface RunGatedTapOptions {
 export function resetTapGateForTests(): void {
   lastTapTimestamp = 0;
   isMutexLocked = false;
+  lockOwner = 0;
+  clearLockTimeout();
 }
 
 export function runGatedTap(
@@ -49,8 +64,11 @@ export function runGatedTap(
 
   lastTapTimestamp = now;
   isMutexLocked = true;
+  const owner = ++lockOwner;
 
   const unlock = () => {
+    if (owner !== lockOwner) return;
+    clearLockTimeout();
     isMutexLocked = false;
   };
 
@@ -58,6 +76,8 @@ export function runGatedTap(
     try {
       const result = action();
       if (result && typeof result.then === 'function') {
+        // Timed from here, not from the tap, so time spent watching an ad does not count.
+        lockTimeout = setTimeout(unlock, ACTION_LOCK_TIMEOUT_MS);
         result.finally(unlock);
       } else {
         unlock();
@@ -77,16 +97,17 @@ export function runGatedTap(
   }
 
   // 4. If eligible for ad, route through triggerAdsUserTap
-  triggerAdsUserTap(
-    () => {
-      executeAction();
-    },
-    {
+  try {
+    triggerAdsUserTap(executeAction, {
       noInterstitial: false,
       isScreenMounted: options?.isScreenMounted,
+      onDropped: unlock,
       now,
-    }
-  );
+    });
+  } catch (err) {
+    unlock();
+    throw err;
+  }
 
   return true;
 }

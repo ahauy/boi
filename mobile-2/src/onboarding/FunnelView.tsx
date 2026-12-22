@@ -193,8 +193,9 @@ export default function FunnelView({
       {/* 1. ANSWERS AREA (flex: 1) — Scrollable so Continue button below stays at a fixed vertical band (§4.2, §11.7) */}
       <View style={styles.answersArea}>
         <ScrollView
+          key={clampedStep}
           contentContainerStyle={styles.answersScrollContent}
-          showsVerticalScrollIndicator={false}
+          persistentScrollbar
         >
           <View style={styles.headingBlock}>
             <Text style={styles.title} accessibilityRole="header">
@@ -299,6 +300,7 @@ export default function FunnelView({
                       }
                       style={[
                         styles.radioCard,
+                        columns === 1 && styles.radioCardRow,
                         checked && styles.optionCardSelected,
                       ]}
                     >
@@ -316,9 +318,9 @@ export default function FunnelView({
                         />
                       </View>
                       <Text
-                        numberOfLines={2}
                         style={[
                           styles.radioCardLabel,
+                          columns === 1 && styles.radioCardLabelRow,
                           checked && styles.optionLabelSelected,
                         ]}
                       >
@@ -393,6 +395,7 @@ export default function FunnelView({
                         }
                         style={[
                           styles.radioCard,
+                          columns === 1 && styles.radioCardRow,
                           checked && styles.optionCardSelected,
                         ]}
                       >
@@ -410,9 +413,9 @@ export default function FunnelView({
                           />
                         </View>
                         <Text
-                          numberOfLines={2}
                           style={[
                             styles.radioCardLabel,
+                            columns === 1 && styles.radioCardLabelRow,
                             checked && styles.optionLabelSelected,
                           ]}
                         >
@@ -610,6 +613,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.glassBorder,
   },
+  radioCardRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    gap: spacing.md,
+    minHeight: 56,
+  },
+  radioCardLabelRow: {
+    flex: 1,
+    textAlign: 'left',
+  },
   optionCardSelected: {
     borderColor: colors.gold,
   },
@@ -683,7 +696,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionBand: {
-    height: 72,
+    minHeight: 72,
     paddingHorizontal: spacing.xl,
     justifyContent: 'center',
   },

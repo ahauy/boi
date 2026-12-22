@@ -320,6 +320,7 @@ describe('Phase 8 & 9: Onboarding Flow, Integrity Gate & Playbook Verification',
       expect(getRadioGridColumns(1.0)).toBe(2);
       expect(getRadioGridColumns(1.29)).toBe(2);
       expect(getRadioGridColumns(1.3)).toBe(1);
+      expect(getRadioGridColumns(1.2999999523162842)).toBe(1);
       expect(getRadioGridColumns(1.5)).toBe(1);
 
       // Fixed reserved ad container height prevents Continue button jumping (§4.2, §11.7)

@@ -36,16 +36,20 @@ describe('Phase 2: Earn Server (Playbook §2.2, §5.5, §6.6, §7.2, §7.3, §12
     currentNow = new Date(currentNow.getTime() + seconds * 1000);
   };
 
+  // Máy dùng chung chỉ còn mô phỏng được bằng tài khoản chưa gắn thiết bị: header không đè được hash của tài khoản.
+  const detachDevice = (userId: Types.ObjectId) =>
+    testApp.connection.collection('users').updateOne({ _id: userId }, { $set: { deviceIdHash: null } });
+
   const createDeviceUser = async (
     deviceId: string,
-    ip = `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`,
+    ip = `11.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`,
   ): Promise<{ accessToken: string; userId: Types.ObjectId; deviceId: string }> => {
     const res = await fetch(`${testApp.baseUrl}/api/v1/auth/device`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-client': 'native',
-        'x-forwarded-for': ip,
+        'cf-connecting-ip': ip,
       },
       body: JSON.stringify({ deviceId }),
     });
@@ -142,6 +146,7 @@ describe('Phase 2: Earn Server (Playbook §2.2, §5.5, §6.6, §7.2, §7.3, §12
       const sharedPhysicalDevice = `shared-phone-${crypto.randomUUID()}`;
       const userA = await createDeviceUser(sharedPhysicalDevice);
       const userB = await createDeviceUser(`other-init-${crypto.randomUUID()}`);
+      await detachDevice(userB.userId);
 
       const expectedLadder = [3, 3, 5, 3, 3, 8, 10];
       let expectedBalance = 5; // starter grant
@@ -394,6 +399,7 @@ describe('Phase 2: Earn Server (Playbook §2.2, §5.5, §6.6, §7.2, §7.3, §12
       const sharedPhone = `wheel-phone-${crypto.randomUUID()}`;
       const userA = await createDeviceUser(sharedPhone);
       const userB = await createDeviceUser(`wheel-other-${crypto.randomUUID()}`);
+      await detachDevice(userB.userId);
 
       // Force deterministic prize index = 2 (prize = 5 GEM)
       currencyService.setPrizePicker(() => 2);
@@ -516,6 +522,7 @@ describe('Phase 2: Earn Server (Playbook §2.2, §5.5, §6.6, §7.2, §7.3, §12
       const sharedPhone = `ad-phone-${crypto.randomUUID()}`;
       const userA = await createDeviceUser(sharedPhone);
       const userB = await createDeviceUser(`ad-other-${crypto.randomUUID()}`);
+      await detachDevice(userB.userId);
 
       // A. Preconditions: `checkin` double ad locked before check-in; `spin` ad locked before free spin
       const lockedCheckinRes = await fetch(

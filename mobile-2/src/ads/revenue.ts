@@ -74,6 +74,16 @@ export function applyMeasurementConsent(region: ConsentRegion = adsStore.getStat
   }
 }
 
+/**
+ * Expo Go has no Firebase native module. A `require` that throws there is reported by Metro as a
+ * fatal error before any `try/catch` sees it, so the package must not be required at all.
+ * Same check as `isRunningInExpoGo()` from `expo`, read from the global to keep tests free of native code.
+ */
+function inExpoGo(): boolean {
+  const runtime = globalThis as { expo?: { modules?: Record<string, unknown> } };
+  return Boolean(runtime.expo?.modules?.ExpoGo);
+}
+
 function loadAdjust(): typeof AdjustModule | null {
   if (adjustOverride) return adjustOverride;
   try {
@@ -85,6 +95,7 @@ function loadAdjust(): typeof AdjustModule | null {
 
 function loadAnalytics(): typeof AnalyticsModule | null {
   if (analyticsOverride) return analyticsOverride;
+  if (inExpoGo()) return null;
   try {
     return require('@react-native-firebase/analytics') as typeof AnalyticsModule;
   } catch {
@@ -94,6 +105,7 @@ function loadAnalytics(): typeof AnalyticsModule | null {
 
 function loadCrashlytics(): typeof CrashlyticsModule | null {
   if (crashlyticsOverride) return crashlyticsOverride;
+  if (inExpoGo()) return null;
   try {
     return require('@react-native-firebase/crashlytics') as typeof CrashlyticsModule;
   } catch {

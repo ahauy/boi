@@ -93,12 +93,15 @@ export function triggerBackgroundReturn(onDone?: () => void): boolean {
  * - If not an `adsUser`, runs `action` immediately.
  * - If an `adsUser` and a tap ad is already coming/showing, a second tap is dropped.
  * - If the user left the screen (`!isScreenMounted()`) before the ad closes, drops the tap action.
+ * - `onDropped` runs whenever `action` is dropped by either rule above, so the caller can clean up.
+ *   The return value only says whether an ad was shown, not whether `action` ran.
  */
 export function triggerAdsUserTap(
   action: () => void,
   options?: {
     noInterstitial?: boolean;
     isScreenMounted?: () => boolean;
+    onDropped?: () => void;
     now?: number;
   }
 ): boolean {
@@ -118,6 +121,7 @@ export function triggerAdsUserTap(
 
   // Drop a second tap while the first ad is coming/showing (§5.4 #6)
   if (adsUserTapInFlight || isInterstitialShowingSync()) {
+    options?.onDropped?.();
     return false;
   }
 
@@ -129,6 +133,8 @@ export function triggerAdsUserTap(
       const stillMounted = options?.isScreenMounted ? options.isScreenMounted() : true;
       if (stillMounted) {
         action();
+      } else {
+        options?.onDropped?.();
       }
     },
     { now }

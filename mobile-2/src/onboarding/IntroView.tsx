@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -125,7 +125,7 @@ export default function IntroView({
                       color={colors.goldLight}
                     />
                   </View>
-                  <Text numberOfLines={2} style={styles.previewCardLabel}>
+                  <Text style={styles.previewCardLabel}>
                     {t(card.labelKey)}
                   </Text>
                 </LinearGradient>
@@ -161,6 +161,12 @@ export default function IntroView({
           { paddingBottom: Math.max(insets.bottom, spacing.md) + spacing.md },
         ]}
       >
+        <ScrollView
+          key={clampedIndex}
+          style={styles.copyScroll}
+          contentContainerStyle={styles.copyScrollContent}
+          persistentScrollbar
+        >
         {isSlide4 ? (
           /* Slide 4: 3-line title, 5 decorative stars (hidden from screen readers), 1 line of app copy (§4.1) */
           <View style={styles.copyBlock}>
@@ -202,7 +208,7 @@ export default function IntroView({
             </View>
 
             {/* 1 line of app copy — strictly app description, NEVER a fake user quote or review (§4.1, §9) */}
-            <Text numberOfLines={2} style={styles.bodyCopy}>
+            <Text style={styles.bodyCopy}>
               {t(slide.bodyKey)}
             </Text>
           </View>
@@ -223,11 +229,12 @@ export default function IntroView({
               </LinearGradient>
             </View>
 
-            <Text numberOfLines={2} style={styles.bodyCopy}>
+            <Text style={styles.bodyCopy}>
               {t(slide.bodyKey)}
             </Text>
           </View>
         )}
+        </ScrollView>
 
         {/* 4 Page Dots + Next / Continue Button */}
         <View style={styles.footerControls}>
@@ -267,7 +274,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   heroVisualContainer: {
-    flex: 1.15,
+    flex: 1,
+    minHeight: '32%',
     width: '100%',
     justifyContent: 'space-between',
     overflow: 'hidden',
@@ -341,7 +349,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
@@ -369,11 +378,20 @@ const styles = StyleSheet.create({
     height: 64,
     width: '100%',
   },
+  // Cao theo chữ (tối thiểu 42.5% như tỉ lệ cũ); phần chữ cuộn được, nút luôn thấy.
   contentSection: {
-    flex: 0.85,
+    flexShrink: 1,
+    minHeight: '42.5%',
     paddingHorizontal: spacing.xl,
     justifyContent: 'space-between',
     gap: spacing.lg,
+  },
+  copyScroll: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  copyScrollContent: {
+    flexGrow: 1,
   },
   copyBlock: {
     alignItems: 'center',
@@ -386,7 +404,7 @@ const styles = StyleSheet.create({
   titleLinePrimary: {
     fontFamily: font.displayStrong,
     fontSize: 34,
-    lineHeight: 38,
+    lineHeight: 44,
     color: colors.ink,
     textAlign: 'center',
   },
@@ -398,7 +416,7 @@ const styles = StyleSheet.create({
   titleLineGradient: {
     fontFamily: font.displayStrong,
     fontSize: 34,
-    lineHeight: 38,
+    lineHeight: 44,
     color: colors.onGold,
     textAlign: 'center',
   },

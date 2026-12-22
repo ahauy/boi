@@ -10,6 +10,7 @@ import Text from '../components/AppText';
 import { Button, ProgressBar } from '../components/ui';
 import StreakRestoreModal from './streak-restore-modal';
 import { claimCheckin } from './earn-api';
+import { rewardedAvailable } from '../ads/ads-service';
 import { watch, WatchResult } from '../ads/rewarded';
 import { useAuth } from '../state/auth';
 import { useI18n } from '../i18n';
@@ -209,10 +210,10 @@ export function CheckinCard({ earnState, onUpdated }: CheckinCardProps) {
           day === 7 && styles.dayTileSeventh,
         ]}>
         <Text
-          numberOfLines={1}
+          numberOfLines={2}
           style={[
             type.captionStrong,
-            { color: isToday ? colors.goldLight : isPast ? colors.stone : colors.mute, fontSize: 10 },
+            { color: isToday ? colors.goldLight : isPast ? colors.stone : colors.mute, fontSize: 10, lineHeight: 13, textAlign: 'center' },
           ]}>
           {t('earn.day.label', { day })}
         </Text>
@@ -236,7 +237,7 @@ export function CheckinCard({ earnState, onUpdated }: CheckinCardProps) {
         <View style={styles.headerRow}>
           <View style={styles.streakBadge}>
             <MaterialCommunityIcons name="fire" size={20} color={colors.goldLight} />
-            <Text style={[type.headingSm, { color: colors.goldLight }]}>
+            <Text style={[type.headingSm, { color: colors.goldLight, flexShrink: 1 }]}>
               {streakDays > 0 ? t('earn.streak.count', { days: streakDays }) : t('earn.streak.start')}
             </Text>
           </View>
@@ -303,7 +304,7 @@ export function CheckinCard({ earnState, onUpdated }: CheckinCardProps) {
         <View style={styles.ladderGrid}>{dayTiles}</View>
 
         <View style={styles.actions}>
-          {doubleRemaining > 0 ? (
+          {doubleRemaining > 0 && rewardedAvailable() ? (
             <Button
               label={t('earn.checkin.doubleBtn')}
               onPress={() => void handleDoubleCheckin()}
@@ -366,8 +367,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   streakBadge: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

@@ -114,6 +114,11 @@ describe('PlayPurchaseVerifier against subscriptionsv2', () => {
     });
   });
 
+  it('passes through linkedPurchaseToken so a replaced token cannot be claimed twice', async () => {
+    const { verified } = await verifyWith(subscription({ linkedPurchaseToken: 'old-token' }));
+    expect(verified.linkedPurchaseToken).toBe('old-token');
+  });
+
   describe('subscriptionState decides access', () => {
     it.each([
       'SUBSCRIPTION_STATE_ACTIVE',

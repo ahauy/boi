@@ -19,6 +19,7 @@ import {
 import { User, UserDocument } from '../schemas/user.schema';
 import { Device, DeviceDocument } from '../schemas/device.schema';
 import { isVipDailyBlockedByDevice, markVipDailyOnDevice } from '../common/vip-daily-device';
+import { claimVipDailyOnSubscription } from '../common/vip-daily-subscription';
 import {
   PlaySubscription,
   PlaySubscriptionDocument,
@@ -196,6 +197,15 @@ export class BillingService {
         replacement && replacement.expiresAt >= verified.expiresAt,
       );
 
+      // Gói cũ mà Google báo là token này thay thế, có thể đang nằm ở tài khoản khác.
+      const linkedSub = verified.linkedPurchaseToken
+        ? await this.playSubscriptionModel
+            .findOne({ purchaseToken: verified.linkedPurchaseToken })
+            .session(session)
+        : null;
+      // Đổi gói không mở lại lượt quà: token mới thừa hưởng ngày đã cấp của token nó thay.
+      let inheritsTodayClaim = linkedSub?.vipDailyDay === currentRewardDay;
+
       // Upgrade handling (Playbook §6.2): the verified token replaces active tokens it outlasts.
       // Tokens that outlast it stay, or re-verifying an old plan would displace the newer one.
       let supersededPurchaseToken: string | null = null;
@@ -209,6 +219,10 @@ export class BillingService {
           })
           .sort({ expiresAt: -1 })
           .session(session);
+
+        inheritsTodayClaim ||= activeOtherSubs.some(
+          (s) => s.vipDailyDay === currentRewardDay,
+        );
 
         if (activeOtherSubs.length > 0) {
           supersededPurchaseToken = activeOtherSubs[0].purchaseToken;
@@ -243,12 +257,26 @@ export class BillingService {
             acknowledged: verified.acknowledged,
             supersededBy: staysSuperseded ? existingSub?.supersededBy : null,
             firstPurchaseCounted,
+            ...(inheritsTodayClaim ? { vipDailyDay: currentRewardDay } : {}),
             rawResponse: verified.rawResponse ?? null,
             updatedAt: now,
           },
         },
         { upsert: true, new: true, session },
       );
+
+      if (
+        linkedSub &&
+        !linkedSub.userId.equals(lockedUser._id) &&
+        verified.expiresAt.getTime() > now.getTime()
+      ) {
+        await this.playSubscriptionModel.updateOne(
+          { _id: linkedSub._id },
+          { $set: { supersededBy: verified.purchaseToken, willRenew: false } },
+          { session },
+        );
+        await this.recomputeUserVipFields(linkedSub.userId, now, session);
+      }
 
       // If transferred from a previous user (e.g. guest -> registered or reinstall restore),
       // sync the previous user's VIP fields so the old account no longer holds this token's VIP.
@@ -275,6 +303,13 @@ export class BillingService {
         !(await isVipDailyBlockedByDevice(
           this.deviceModel,
           lockedUser.deviceIdHash,
+          lockedUser._id,
+          currentRewardDay,
+          session,
+        )) &&
+        // Đặt cuối: chỉ giữ lượt của gói khi chắc chắn sẽ cộng quà
+        (await claimVipDailyOnSubscription(
+          this.playSubscriptionModel,
           lockedUser._id,
           currentRewardDay,
           session,

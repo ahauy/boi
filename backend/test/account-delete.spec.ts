@@ -14,7 +14,7 @@ describe('DELETE /me (xoá tài khoản trong app)', () => {
   let deleted: string[];
 
   const randomIp = () =>
-    `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
+    `11.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
   const androidId = () => `android-${crypto.randomBytes(8).toString('hex')}`;
 
   beforeAll(async () => {
@@ -41,7 +41,7 @@ describe('DELETE /me (xoá tài khoản trong app)', () => {
   const openApp = (deviceId: string) =>
     fetch(`${testApp.baseUrl}/api/v1/auth/device`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-client': 'native', 'x-forwarded-for': randomIp() },
+      headers: { 'Content-Type': 'application/json', 'x-client': 'native', 'cf-connecting-ip': randomIp() },
       body: JSON.stringify({ deviceId }),
     });
 
