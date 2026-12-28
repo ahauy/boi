@@ -29,7 +29,7 @@ jobs:
       # ruleset. Bỏ workflow mà vẫn giữ context đó sẽ khiến MỌI PR chờ một check không bao giờ báo
       # cáo — trạng thái tệ hơn cả check đỏ. Bật Dependency graph xong thì xoá dòng
       # continue-on-error để nó thành gate thật.
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/dependency-review-action@v5
         continue-on-error: true
         with:
           fail-on-severity: high
